@@ -1,3 +1,4 @@
+// Modificado pelo PlaceAdmin em 16/12/2026 (programa PlaceAdmin Impressão): ver PLACEADMIN.md e os comentários "PlaceAdmin".
 package qz.utils;
 
 import org.apache.commons.lang3.StringUtils;
@@ -69,39 +70,39 @@ public enum ArgValue {
         "tray.log.wrap"),
     TRAY_MONOCLE(PREFERENCES, "Enable/disable the use of the Monocle for JavaFX/HTML rendering", null, true,
         "tray.monocle"),
-    TRAY_STRICTMODE(PREFERENCES, "Enable/disable solely trusting certificates matching authcert.override", null, false,
+    TRAY_STRICTMODE(PREFERENCES, "Enable/disable solely trusting certificates matching authcert.override", null, true, // PlaceAdmin: só a raiz do PlaceAdmin
         "tray.strictmode"),
     TRAY_IDLE_PRINTERS(PREFERENCES, "Enable/disable idle crawling of printers and their media information for faster initial results", null, true,
         "tray.idle.printers"),
-    TRAY_IDLE_JAVAFX(PREFERENCES, "Enable/disable idle starting of JavaFX for better initial performance", null, true,
+    TRAY_IDLE_JAVAFX(PREFERENCES, "Enable/disable idle starting of JavaFX for better initial performance", null, false, // PlaceAdmin: não imprime HTML; JavaFX só se pedirem
         "tray.idle.javafx"),
     TRAY_DIALOG_ENDPOINT(PREFERENCES, "Headless mode only: Enable a custom endpoint for dialogs", null, null,
                          "tray.dialog.endpoint"),
-    SECURITY_FILE_ENABLED(PREFERENCES, "Enable/disable all File Communications features", null, true,
+    SECURITY_FILE_ENABLED(PREFERENCES, "Enable/disable all File Communications features", null, false, // PlaceAdmin: só imprime
         "security.file.enabled"),
     SECURITY_FILE_STRICT(PREFERENCES, "Enable/disable signing requirements for File Communications features", null, true,
         "security.file.strict"),
 
-    SECURITY_SUBSTITUTIONS_ENABLE(PREFERENCES, "Enable/disable client-side JSON data substitutions via \"" + Substitutions.FILE_NAME + "\" file", null, true,
+    SECURITY_SUBSTITUTIONS_ENABLE(PREFERENCES, "Enable/disable client-side JSON data substitutions via \"" + Substitutions.FILE_NAME + "\" file", null, false, // PlaceAdmin: o pedido não é reescrito por arquivo local
         "security.substitutions.enable"),
     SECURITY_SUBSTITUTIONS_STRICT(PREFERENCES, "Enable/disable restrictions for materially changing JSON substitutions such as \"copies\":, \"data\": { \"data\": ... } blobs", null, true,
         "security.substitutions.strict"),
 
-    SECURITY_DATA_PROTOCOLS(PREFERENCES, "URL protocols allowed for print, serial, hid, etc", null, "http,https",
+    SECURITY_DATA_PROTOCOLS(PREFERENCES, "URL protocols allowed for print, serial, hid, etc", null, "https", // PlaceAdmin: só https
         "security.data.protocols"),
-    SECURITY_PRINT_TOHOST(PREFERENCES, "Enable/disable printing directly to an HTTP host", null, true,
+    SECURITY_PRINT_TOHOST(PREFERENCES, "Enable/disable printing directly to an HTTP host", null, false, // PlaceAdmin: só imprime em impressora instalada
         "security.print.tohost"),
     SECURITY_PRINT_TOFILE(PREFERENCES, "Enable/disable printing directly to file paths", null, false,
         "security.print.tofile"),
-    SECURITY_PRINT_DEMOASSETS(PREFERENCES, "Enable/disable file exceptions for 'demo/assets'", null, true,
+    SECURITY_PRINT_DEMOASSETS(PREFERENCES, "Enable/disable file exceptions for 'demo/assets'", null, false, // PlaceAdmin
                               "security.print.demoassets"),
     SECURITY_WSS_SNISTRICT(PREFERENCES, "Enables strict http/websocket SNI checks", null, false,
                            "security.wss.snistrict"),
     SECURITY_WSS_HTTPSONLY(PREFERENCES, "Disables insecure http/websocket ports (e.g. '8182')", null, false,
                            "security.wss.httpsonly"),
-    SECURITY_WSS_HOST(PREFERENCES, "Influences which physical adapter to bind to by setting the host parameter for http/websocket listening", null, "0.0.0.0",
+    SECURITY_WSS_HOST(PREFERENCES, "Influences which physical adapter to bind to by setting the host parameter for http/websocket listening", null, "127.0.0.1", // PlaceAdmin: só o próprio computador
                            "security.wss.host"),
-    SECURITY_WSS_ALLOWORIGIN(PREFERENCES, "Override 'Access-Control-Allow-Origin: *' HTTP response header for fine-grained control of incoming HTTP connections.  Multiple values may be separated by commas but will only apply to WebSocket connections.", null, "*",
+    SECURITY_WSS_ALLOWORIGIN(PREFERENCES, "Override 'Access-Control-Allow-Origin: *' HTTP response header for fine-grained control of incoming HTTP connections.  Multiple values may be separated by commas but will only apply to WebSocket connections.", null, "https://www.placeadmin.com.br,https://placeadmin.com.br", // PlaceAdmin: só o site do PlaceAdmin (o 1º vale para o HTTP)
                              "security.wss.alloworigin"),
     WEBSOCKET_SECURE_PORTS(PREFERENCES, "Comma separated list of secure websocket (wss://) ports to use", null, StringUtils.join(Constants.DEFAULT_WSS_PORTS, ","),
                            "websocket.secure.ports"),

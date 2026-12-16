@@ -1,3 +1,4 @@
+// Modificado pelo PlaceAdmin em 16/12/2026 (programa PlaceAdmin Impressão): ver PLACEADMIN.md e os comentários "PlaceAdmin".
 package qz.auth;
 
 import org.apache.logging.log4j.LogManager;
@@ -30,6 +31,12 @@ public class CRL {
     private CRL() {}
 
     public static CRL getInstance() {
+        // PlaceAdmin: sem a lista de revogação da QZ (crl.qz.io). O programa confia só na raiz do PlaceAdmin; certificado
+        // de assinatura comprometido = trocar por outro emitido pela raiz (o antigo vence em até 2 anos).
+        if (instance == null) {
+            instance = new CRL();
+            return instance;
+        }
         if (instance == null) {
             instance = new CRL();
 

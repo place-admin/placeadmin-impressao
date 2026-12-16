@@ -1,3 +1,4 @@
+// Modificado pelo PlaceAdmin em 16/12/2026 (programa PlaceAdmin Impressão): ver PLACEADMIN.md e os comentários "PlaceAdmin".
 package qz.ui;
 
 import com.github.zafarkhaja.semver.Version;
@@ -75,7 +76,7 @@ public class AboutDialog extends BasicDialog implements Themeable {
         LinkLabel linkLibrary = getLinkLibrary();
         Box versionBox = Box.createHorizontalBox();
         versionBox.setAlignmentX(Component.LEFT_ALIGNMENT);
-        versionBox.add(new JLabel(String.format("%s (Java)", Constants.VERSION)));
+        versionBox.add(new JLabel(String.format("Vers\u00e3o %s (QZ Tray %s)", Constants.PLACEADMIN_VERSION, Constants.VERSION))); // PlaceAdmin
 
         JPanel aboutPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         logo = new JLabel(getIcon(IconCache.Icon.LOGO_ICON, SystemUtilities.isDarkDesktop()));
@@ -114,13 +115,21 @@ public class AboutDialog extends BasicDialog implements Themeable {
             LinkLabel linkLabel = new LinkLabel(Constants.ABOUT_URL);
             linkLabel.setLinkLocation(Constants.ABOUT_URL);
 
+            // PlaceAdmin: o que o programa faz, a origem (QZ Tray) e o link para o código-fonte e a licença (LGPL 2.1)
+            LinkLabel linkSource = new LinkLabel("C\u00f3digo-fonte e licen\u00e7a (LGPL 2.1)");
+            linkSource.setLinkLocation(Constants.ABOUT_LICENSING_URL);
+
             infoPanel.add(Box.createVerticalGlue());
             infoPanel.add(lblAbout);
             infoPanel.add(versionBox);
-            infoPanel.add(Box.createVerticalStrut(16));
+            infoPanel.add(Box.createVerticalStrut(12));
+            infoPanel.add(new TextWrapLabel("Imprime as etiquetas e notas do PlaceAdmin direto na impressora deste computador."));
+            infoPanel.add(Box.createVerticalStrut(8));
+            infoPanel.add(new TextWrapLabel("Baseado no QZ Tray, de QZ Industries, LLC."));
+            infoPanel.add(Box.createVerticalStrut(12));
             infoPanel.add(linkLabel);
             infoPanel.add(Box.createVerticalStrut(8));
-            infoPanel.add(linkLibrary);
+            infoPanel.add(linkSource);
             infoPanel.add(Box.createVerticalGlue());
             infoPanel.add(Box.createHorizontalStrut(16));
         }

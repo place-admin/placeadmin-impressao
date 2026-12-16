@@ -1,0 +1,11 @@
+PlaceAdmin Impressão
+
+Imprime as etiquetas e notas do PlaceAdmin direto na impressora deste computador, sem a janela de impressão do
+navegador. Fica como um ícone perto do relógio do Windows.
+
+- Só imprime: não lê nem grava arquivos, não usa portas seriais nem USB e não acessa a rede.
+- Só o site do PlaceAdmin conversa com ele, e só com pedidos assinados pelo PlaceAdmin.
+- Escuta só neste computador (127.0.0.1). Não instala certificado e não muda configurações do Windows.
+
+Baseado no QZ Tray, de QZ Industries, LLC, sob a licença LGPL 2.1 (arquivo LICENSE.txt).
+Código-fonte e licença: https://www.placeadmin.com.br/impressao/codigo-fonte

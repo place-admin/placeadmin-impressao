@@ -1,3 +1,4 @@
+// Modificado pelo PlaceAdmin em 16/12/2026 (programa PlaceAdmin Impressão): ver PLACEADMIN.md e os comentários "PlaceAdmin".
 package qz.ws;
 
 import org.codehaus.jettison.json.JSONArray;
@@ -51,6 +52,26 @@ public class HttpAboutServlet extends DefaultServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) {
         response.setHeader("Access-Control-Allow-Origin", allowOrigin);
+        // PlaceAdmin: a página local mostra só o nome e a versão (o original lista impressoras, pastas, Java e o
+        // ambiente do computador para qualquer site que a abra).
+        try {
+            JSONObject product = new JSONObject()
+                    .put("title", ABOUT_TITLE)
+                    .put("version", VERSION.toString())
+                    .put("placeadmin", PLACEADMIN_VERSION);
+            response.setStatus(HttpServletResponse.SC_OK);
+            response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
+            response.getWriter().print(product.toString());
+        }
+        catch(Exception e) {
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @SuppressWarnings("unused") // PlaceAdmin: a página original fica sem uso
+    protected void doGetOriginal(HttpServletRequest request, HttpServletResponse response) {
+        response.setHeader("Access-Control-Allow-Origin", allowOrigin);
         if ("application/json".equals(request.getHeader("Accept")) || "/json".equals(request.getServletPath())) {
             generateJsonResponse(request, response);
         } else if ("application/x-x509-ca-cert".equals(request.getHeader("Accept")) || request.getServletPath().startsWith("/cert/")) {
@@ -100,6 +121,12 @@ public class HttpAboutServlet extends DefaultServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        // PlaceAdmin: nada por POST.
+        response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+    }
+
+    @SuppressWarnings("unused") // PlaceAdmin: sem uso
+    protected void doPostOriginal(HttpServletRequest request, HttpServletResponse response) throws IOException {
         if(!"/restart".equals(request.getServletPath())) {
             return;
         }

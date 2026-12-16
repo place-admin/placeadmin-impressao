@@ -1,3 +1,4 @@
+// Modificado pelo PlaceAdmin em 16/12/2026 (programa PlaceAdmin Impressão): ver PLACEADMIN.md e os comentários "PlaceAdmin".
 /**
  * @author Robert Casto
  *
@@ -30,6 +31,7 @@ import javax.swing.*;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.time.Duration;
+import java.util.Properties;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -57,10 +59,12 @@ public class PrintSocketServer {
             PrintSocketServer.setTrayManager(new TrayManager());
         });
 
-        wssHost = PrefsSearch.getString(ArgValue.SECURITY_WSS_HOST, certManager.getProperties());
-        wssAllowedOrigins = PrefsSearch.getStringArray(ArgValue.SECURITY_WSS_ALLOWORIGIN, certManager.getProperties());
-        httpsOnly = PrefsSearch.getBoolean(ArgValue.SECURITY_WSS_HTTPSONLY, certManager.getProperties());
-        sniStrict = PrefsSearch.getBoolean(ArgValue.SECURITY_WSS_SNISTRICT, certManager.getProperties());
+        // PlaceAdmin: sem certificado local (certManager null), as preferências vêm do App.
+        Properties props = certManager != null ? certManager.getProperties() : App.getTrayProperties();
+        wssHost = PrefsSearch.getString(ArgValue.SECURITY_WSS_HOST, props);
+        wssAllowedOrigins = PrefsSearch.getStringArray(ArgValue.SECURITY_WSS_ALLOWORIGIN, props);
+        httpsOnly = PrefsSearch.getBoolean(ArgValue.SECURITY_WSS_HTTPSONLY, props);
+        sniStrict = PrefsSearch.getBoolean(ArgValue.SECURITY_WSS_SNISTRICT, props);
         websocketPorts = WebsocketPorts.parseFromProperties();
 
         server = findAvailableSecurePort(certManager);
@@ -79,6 +83,7 @@ public class PrintSocketServer {
             try {
                 ServerConnector connector = new ServerConnector(server);
                 connector.setPort(websocketPorts.getInsecurePort());
+                connector.setHost(wssHost); // PlaceAdmin: a porta ws também escuta só no endereço configurado (127.0.0.1)
                 if(httpsOnly) {
                     server.setConnectors(new Connector[] {secureConnector});
                 } else if (secureConnector != null) {
@@ -121,7 +126,7 @@ public class PrintSocketServer {
                     }
                     catch(Exception e) {
                         log.error("Failed to reload", e);
-                        trayManager.displayErrorMessage("Error stopping print socket: " + e.getLocalizedMessage());
+                        trayManager.displayErrorMessage("Erro ao reiniciar: " + e.getLocalizedMessage()); // PlaceAdmin
                     }
                 }));
 

@@ -1,3 +1,4 @@
+// Modificado pelo PlaceAdmin em 16/12/2026 (programa PlaceAdmin Impressão): ver PLACEADMIN.md e os comentários "PlaceAdmin".
 package qz.auth;
 
 import org.apache.commons.codec.binary.StringUtils;
@@ -128,7 +129,7 @@ public class Certificate {
                                                           "-----END CERTIFICATE-----");
 
             builtIn.valid = true;
-            setTrustBuiltIn(true);
+            setTrustBuiltIn(false); // PlaceAdmin: só a raiz do PlaceAdmin
             scanAdditionalCAs();
         }
         catch(NoSuchAlgorithmException | CertificateException e) {
@@ -504,6 +505,8 @@ public class Certificate {
     }
 
     public static void setTrustBuiltIn(boolean trustBuiltIn) {
+        // PlaceAdmin: nunca confia na raiz interna da QZ; só na raiz do PlaceAdmin (override.crt do build).
+        trustBuiltIn = false;
         if(trustBuiltIn) {
             if (!rootCAs.contains(builtIn)) {
                 log.debug("Adding internal CA certificate: CN={}, O={} ({})",

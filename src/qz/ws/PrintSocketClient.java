@@ -1,3 +1,4 @@
+// Modificado pelo PlaceAdmin em 16/12/2026 (programa PlaceAdmin Impressão): ver PLACEADMIN.md e os comentários "PlaceAdmin".
 package qz.ws;
 
 import jssc.SerialPortException;
@@ -64,7 +65,7 @@ public class PrintSocketClient {
     @OnWebSocketConnect
     public void onConnect(Session session) {
         log.info("Connection opened from {} on socket port {}", session.getRemoteAddress(), ((InetSocketAddress)session.getLocalAddress()).getPort());
-        trayManager.displayInfoMessage("Client connected");
+        trayManager.displayInfoMessage("Site do PlaceAdmin conectado"); // PlaceAdmin
 
         //new connections are unknown until they send a proper certificate
         openConnections.put(((InetSocketAddress)session.getRemoteAddress()).getPort(), new SocketConnection(Certificate.UNKNOWN));
@@ -73,7 +74,7 @@ public class PrintSocketClient {
     @OnWebSocketClose
     public void onClose(Session session, int closeCode, String reason) {
         log.info("Connection closed: {} - {}", closeCode, reason);
-        trayManager.displayInfoMessage("Client disconnected");
+        trayManager.displayInfoMessage("Site do PlaceAdmin desconectado"); // PlaceAdmin
 
         Integer port = ((InetSocketAddress)session.getRemoteAddress()).getPort();
         SocketConnection closed = openConnections.remove(port);
@@ -246,6 +247,14 @@ public class PrintSocketClient {
         if (call == SocketMethod.INVALID && (UID == null || UID.isEmpty())) {
             //incorrect message format, likely incompatible qz version
             session.close(4003, "Connected to incompatible " + Constants.ABOUT_TITLE + " version");
+            return;
+        }
+
+        // PlaceAdmin: o programa só imprime. Arquivos, portas seriais, USB/HID, sockets de rede, rede e parar o programa
+        // ficam de fora, mesmo para o site do PlaceAdmin.
+        if (call != SocketMethod.INVALID && !isPrintingCall(call)) {
+            log.warn("Chamada recusada (o programa só imprime): {}", call.getCallName());
+            sendError(session, UID, "Este programa só imprime.");
             return;
         }
 
@@ -690,7 +699,36 @@ public class PrintSocketClient {
         }
     }
 
+    /** PlaceAdmin: as únicas chamadas atendidas (impressoras, impressão e versão). */
+    private static boolean isPrintingCall(SocketMethod call) {
+        switch(call) {
+            case PRINTERS_GET_DEFAULT:
+            case PRINTERS_FIND:
+            case PRINTERS_DETAIL:
+            case PRINTERS_START_LISTENING:
+            case PRINTERS_CLEAR_QUEUE:
+            case PRINTERS_GET_STATUS:
+            case PRINTERS_STOP_LISTENING:
+            case PRINT:
+            case GET_VERSION:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private boolean allowedFromDialog(String UID, Request request, String prompt, Point position) {
+        // PlaceAdmin: nunca abre janela. Vale só o pedido assinado por um certificado emitido pela raiz do PlaceAdmin
+        // (a assinatura e o horário já foram conferidos); qualquer outro é recusado sem perguntar nada à pessoa.
+        if (request.isVerified()) {
+            return true;
+        }
+        log.warn("Pedido recusado sem a assinatura do PlaceAdmin ({}): {}", request.getValidity(), prompt);
+        return false;
+    }
+
+    @SuppressWarnings("unused") // PlaceAdmin: o fluxo original, com a janela de permissão, fica sem uso
+    private boolean allowedFromDialogOriginal(String UID, Request request, String prompt, Point position) {
         //If cert can be resolved before the lock, do so and return
         if (request.hasBlockedCert()) {
             return false;

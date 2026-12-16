@@ -1,3 +1,4 @@
+// Modificado pelo PlaceAdmin em 16/12/2026 (programa PlaceAdmin Impressão): ver PLACEADMIN.md e os comentários "PlaceAdmin".
 package qz.common;
 
 import com.github.zafarkhaja.semver.Version;
@@ -62,6 +63,7 @@ public class AboutInfo {
         product
                 .put("title", Constants.ABOUT_TITLE)
                 .put("version", Constants.VERSION)
+                .put("placeadmin", Constants.PLACEADMIN_VERSION) // PlaceAdmin
                 .put("vendor", Constants.ABOUT_COMPANY)
                 .put("url", Constants.ABOUT_URL)
                 .put("email", Constants.ABOUT_EMAIL);
@@ -175,6 +177,10 @@ public class AboutInfo {
     }
 
     public static Version findLatestVersion() {
+        // PlaceAdmin: nunca consulta a internet (a atualização vem pela Microsoft Store e o site do PlaceAdmin avisa)
+        if(Constants.VERSION_CHECK_URL == null) {
+            return Constants.VERSION;
+        }
         log.trace("Looking for newer versions of {} online", Constants.ABOUT_TITLE);
         try {
             URL api = new URL(Constants.VERSION_CHECK_URL);

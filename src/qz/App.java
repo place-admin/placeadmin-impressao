@@ -1,3 +1,4 @@
+// Modificado pelo PlaceAdmin em 16/12/2026 (programa PlaceAdmin Impressão): ver PLACEADMIN.md e os comentários "PlaceAdmin".
 package qz;
 
 
@@ -55,17 +56,12 @@ public class App {
         Substitutions.setEnabled(PrefsSearch.getBoolean(ArgValue.SECURITY_SUBSTITUTIONS_ENABLE));
         Substitutions.setStrict(PrefsSearch.getBoolean(ArgValue.SECURITY_SUBSTITUTIONS_STRICT));
 
+        // PlaceAdmin: sem TLS local. O original gera uma autoridade certificadora e a instala nos certificados do usuário
+        // do Windows a cada abertura (certGen), e mexe nas configurações de Internet do usuário (addUserSettings). Aqui
+        // nada disso: a página conecta por ws:// em 127.0.0.1 e as preferências vêm do qz-tray.properties ao lado do
+        // programa (opcional; os padrões do PlaceAdmin estão no código, em ArgValue e Constants).
         CertificateManager certManager = null;
-        try {
-            // Gets and sets the SSL info, properties file
-            certManager = Installer.getInstance().certGen(false);
-            trayProperties = certManager.getProperties();
-            // Reoccurring (e.g. hourly) cert expiration check
-            new ExpiryTask(certManager).schedule();
-        } catch(Exception e) {
-            log.error("Something went critically wrong loading HTTPS", e);
-        }
-        Installer.getInstance().addUserSettings();
+        trayProperties = loadAppProperties();
 
         // Init user preferences
         userPrefs = new PropertyHelper(FileUtilities.USER_DIR + File.separator + Constants.PREFS_FILE + ".properties");
@@ -80,22 +76,8 @@ public class App {
         NetworkUtilities.setPreferences(trayProperties);
         SingleInstanceChecker.setPreferences(trayProperties);
 
-        // Linux needs the cert installed in user-space on every launch for Chrome SSL to work
-        if(!SystemUtilities.isWindows() && !SystemUtilities.isMac()) {
-            X509Certificate caCert = certManager.getKeyPair(KeyPairWrapper.Type.CA).getCert();
-            // Only install if a CA cert exists (e.g. one we generated)
-            if(caCert != null) {
-                NativeCertificateInstaller.getInstance(Installer.PrivilegeLevel.USER).install(certManager.getKeyPair(KeyPairWrapper.Type.CA).getCert());
-            }
-        }
-
-        // Invoke any provisioning steps that are phase=startup
-        try {
-            ProvisionInstaller provisionInstaller = new ProvisionInstaller(SystemUtilities.getJarParentPath().resolve(Constants.PROVISION_DIR));
-            provisionInstaller.invoke(Phase.STARTUP);
-        } catch(Exception e) {
-            log.warn("An error occurred provisioning \"phase\": \"startup\" entries", e);
-        }
+        // PlaceAdmin: sem instalação de certificado no Linux e sem os passos de provisionamento na abertura (o programa
+        // só imprime; nada roda a partir de arquivos da pasta de instalação).
 
         try {
             log.info("Starting {} {}", Constants.ABOUT_TITLE, Constants.VERSION);
@@ -111,6 +93,23 @@ public class App {
 
     public static Properties getTrayProperties() {
         return trayProperties;
+    }
+
+    /** PlaceAdmin: o qz-tray.properties ao lado do programa (só leitura), sem keystore. */
+    private static Properties loadAppProperties() {
+        Properties props = new Properties();
+        java.nio.file.Path parent = SystemUtilities.getJarParentPath();
+        if (parent == null) return props;
+        java.nio.file.Path file = parent.resolve(Constants.PROPS_FILE + ".properties");
+        if (java.nio.file.Files.exists(file)) {
+            try (java.io.InputStream in = java.nio.file.Files.newInputStream(file)) {
+                props.load(in);
+                log.info("Found {}", file);
+            } catch(Exception e) {
+                log.warn("Could not read {}", file, e);
+            }
+        }
+        return props;
     }
 
     private static void setupFileLogging() {

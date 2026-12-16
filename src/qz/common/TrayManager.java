@@ -1,3 +1,4 @@
+// Modificado pelo PlaceAdmin em 16/12/2026 (programa PlaceAdmin Impressão): ver PLACEADMIN.md e os comentários "PlaceAdmin".
 /**
  * @author Tres Finocchiaro
  *
@@ -244,7 +245,7 @@ public class TrayManager {
         sitesDialog = new SiteManagerDialog(sitesItem, iconCache, getUserPrefs());
         componentList.add(sitesDialog);
 
-        JMenuItem diagnosticMenu = new JMenu("Diagnostic");
+        JMenuItem diagnosticMenu = new JMenu("Diagn\u00f3stico"); // PlaceAdmin: menu em português
 
         JMenuItem browseApp = new JMenuItem("Browse App folder...", iconCache.getIcon(FOLDER_ICON));
         browseApp.setToolTipText(SystemUtilities.getJarParentPath().toString());
@@ -252,7 +253,7 @@ public class TrayManager {
         browseApp.addActionListener(e -> ShellUtilities.browseAppDirectory());
         diagnosticMenu.add(browseApp);
 
-        JMenuItem browseUser = new JMenuItem("Browse User folder...", iconCache.getIcon(FOLDER_ICON));
+        JMenuItem browseUser = new JMenuItem("Abrir a pasta de registros", iconCache.getIcon(FOLDER_ICON));
         browseUser.setToolTipText(FileUtilities.USER_DIR.toString());
         browseUser.setMnemonic(KeyEvent.VK_U);
         browseUser.addActionListener(e -> ShellUtilities.browseDirectory(FileUtilities.USER_DIR));
@@ -266,8 +267,8 @@ public class TrayManager {
 
         diagnosticMenu.add(new JSeparator());
 
-        JCheckBoxMenuItem notificationsItem = new JCheckBoxMenuItem("Show all notifications");
-        notificationsItem.setToolTipText("Shows all connect/disconnect messages, useful for debugging purposes");
+        JCheckBoxMenuItem notificationsItem = new JCheckBoxMenuItem("Mostrar todos os avisos");
+        notificationsItem.setToolTipText("Mostra os avisos de conexão e desconexão, para achar problemas");
         notificationsItem.setMnemonic(KeyEvent.VK_S);
         notificationsItem.setState(getPref(TRAY_NOTIFICATIONS));
         notificationsItem.addActionListener(notificationsListener);
@@ -290,15 +291,15 @@ public class TrayManager {
 
         diagnosticMenu.add(new JSeparator());
 
-        JMenuItem logItem = new JMenuItem("View logs (live feed)...", iconCache.getIcon(LOG_ICON));
+        JMenuItem logItem = new JMenuItem("Ver os registros...", iconCache.getIcon(LOG_ICON));
         logItem.setMnemonic(KeyEvent.VK_L);
         logItem.addActionListener(logListener);
         diagnosticMenu.add(logItem);
         logDialog = new LogDialog(logItem, iconCache, getUserPrefs());
         componentList.add(logDialog);
 
-        JMenuItem zipLogs = new JMenuItem("Zip logs (to Desktop)");
-        zipLogs.setToolTipText("Zip diagnostic logs, place on Desktop");
+        JMenuItem zipLogs = new JMenuItem("Salvar os registros na \u00c1rea de Trabalho (.zip)");
+        zipLogs.setToolTipText("Para mandar ao suporte do PlaceAdmin");
         zipLogs.setMnemonic(KeyEvent.VK_Z);
         zipLogs.addActionListener(e -> FileUtilities.zipLogs());
         diagnosticMenu.add(zipLogs);
@@ -322,11 +323,11 @@ public class TrayManager {
         advancedMenu.add(new JSeparator());
         advancedMenu.add(anonymousItem);
 
-        JMenuItem reloadItem = new JMenuItem("Reload", iconCache.getIcon(RELOAD_ICON));
+        JMenuItem reloadItem = new JMenuItem("Reiniciar", iconCache.getIcon(RELOAD_ICON));
         reloadItem.setMnemonic(KeyEvent.VK_R);
         reloadItem.addActionListener(reloadListener);
 
-        JMenuItem aboutItem = new JMenuItem("About...", iconCache.getIcon(ABOUT_ICON));
+        JMenuItem aboutItem = new JMenuItem("Sobre o " + Constants.ABOUT_TITLE + "...", iconCache.getIcon(ABOUT_ICON));
         aboutItem.setMnemonic(KeyEvent.VK_B);
         aboutItem.addActionListener(aboutListener);
         aboutDialog = new AboutDialog(aboutItem, iconCache);
@@ -349,13 +350,22 @@ public class TrayManager {
             startupItem.setToolTipText("Autostart has been disabled by the administrator");
         }
 
-        JMenuItem exitItem = new JMenuItem("Exit", iconCache.getIcon(EXIT_ICON));
+        JMenuItem exitItem = new JMenuItem("Sair", iconCache.getIcon(EXIT_ICON));
         exitItem.addActionListener(exitListener);
 
-        popup.add(advancedMenu);
-        popup.add(reloadItem);
+        // PlaceAdmin: menu enxuto. Sem gerenciador de sites (só o PlaceAdmin conecta), atalho na área de trabalho, bloqueio
+        // de anônimos (sempre bloqueados) e "Iniciar com o Windows" (quem cuida é a tarefa de inicialização do pacote MSIX).
+        JMenu placeadminDiagnostic = new JMenu("Diagn\u00f3stico");
+        placeadminDiagnostic.setIcon(iconCache.getIcon(SETTINGS_ICON));
+        placeadminDiagnostic.add(logItem);
+        placeadminDiagnostic.add(browseUser);
+        placeadminDiagnostic.add(zipLogs);
+        placeadminDiagnostic.add(new JSeparator());
+        placeadminDiagnostic.add(notificationsItem);
+
         popup.add(aboutItem);
-        popup.add(startupItem);
+        popup.add(placeadminDiagnostic);
+        popup.add(reloadItem);
         popup.add(separator);
         popup.add(exitItem);
 
@@ -461,7 +471,7 @@ public class TrayManager {
     private final ActionListener exitListener = new ActionListener() {
         public void actionPerformed(ActionEvent e) {
             boolean showAllNotifications = getPref(TRAY_NOTIFICATIONS);
-            if (!showAllNotifications || confirmDialog.prompt("Exit " + name + "?")) { exit(0); }
+            if (!showAllNotifications || confirmDialog.prompt("Sair do " + Constants.ABOUT_TITLE + "?")) { exit(0); }
         }
     };
 
@@ -518,7 +528,7 @@ public class TrayManager {
         if (FileUtilities.printLineToFile(Constants.ALLOW_FILE, cert.data())) {
             displayInfoMessage(String.format(Constants.ALLOW_SITES_TEXT, cert.getOrganization()));
         } else {
-            displayErrorMessage("Failed to write to file (Insufficient user privileges)");
+            displayErrorMessage("Sem permiss\u00e3o para gravar o arquivo."); // PlaceAdmin
         }
     }
 
@@ -526,7 +536,7 @@ public class TrayManager {
         if (FileUtilities.printLineToFile(Constants.BLOCK_FILE, cert.data())) {
             displayInfoMessage(String.format(Constants.BLOCK_SITES_TEXT, cert.getOrganization()));
         } else {
-            displayErrorMessage("Failed to write to file (Insufficient user privileges)");
+            displayErrorMessage("Sem permiss\u00e3o para gravar o arquivo."); // PlaceAdmin
         }
     }
 
@@ -534,14 +544,14 @@ public class TrayManager {
         if (server != null && server.getConnectors().length > 0) {
             singleInstanceCheck(websocketPorts);
 
-            displayInfoMessage("Server started on port(s) " + PrintSocketServer.getPorts(server));
+            displayInfoMessage("Pronto para imprimir (porta " + PrintSocketServer.getPorts(server) + ")"); // PlaceAdmin
 
             if (!isHeadless()) {
                 aboutDialog.setServer(server);
                 setDefaultIcon();
             }
         } else {
-            displayErrorMessage("Invalid server");
+            displayErrorMessage("N\u00e3o foi poss\u00edvel iniciar. Use Reiniciar no menu."); // PlaceAdmin
         }
     }
 

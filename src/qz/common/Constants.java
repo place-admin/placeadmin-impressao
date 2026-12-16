@@ -1,3 +1,4 @@
+// Modificado pelo PlaceAdmin em 16/12/2026 (programa PlaceAdmin Impressão): ver PLACEADMIN.md e os comentários "PlaceAdmin".
 package qz.common;
 
 import com.github.zafarkhaja.semver.Version;
@@ -14,7 +15,8 @@ public class Constants {
     public static final String HEXES = "0123456789ABCDEF";
     public static final char[] HEXES_ARRAY = HEXES.toCharArray();
     public static final int BYTE_BUFFER_SIZE = 8192;
-    public static final Version VERSION = Version.valueOf("2.3.0");
+    public static final Version VERSION = Version.valueOf("2.3.0"); // versão do QZ Tray (o qz-tray.js do site conversa com ela)
+    public static final String PLACEADMIN_VERSION = "1.0.0"; // PlaceAdmin: versão do programa PlaceAdmin Impressão
     public static final Version JAVA_VERSION = JavaVersion.current();
     public static final String JAVA_VENDOR = System.getProperty("java.vendor");
 
@@ -27,25 +29,27 @@ public class Constants {
     public static final String PREFS_FILE = "prefs"; // .properties extension is assumed
     public static final String[] PERSIST_PROPS = {"file.whitelist", "file.allow", "networking.hostname", "networking.port", STEAL_WEBSOCKET_PROPERTY };
     public static final String AUTOSTART_FILE = ".autostart";
-    public static final String DATA_DIR = "qz";
+    public static final String DATA_DIR = "placeadmin-impressao"; // PlaceAdmin: pasta própria (convive com o QZ do Bling/Olist)
 
     public static final int BORDER_PADDING = 10;
 
-    public static final String ABOUT_TITLE = "QZ Tray";
-    public static final String ABOUT_EMAIL = "support@qz.io";
-    public static final String ABOUT_URL = "https://qz.io";
-    public static final String ABOUT_COMPANY = "QZ Industries, LLC";
-    public static final String ABOUT_CITY = "Canastota";
-    public static final String ABOUT_STATE = "NY";
-    public static final String ABOUT_COUNTRY = "US";
+    public static final String ABOUT_TITLE = "PlaceAdmin Impress\u00e3o"; // PlaceAdmin: marca
+    public static final String ABOUT_EMAIL = "suporte@placeadmin.com.br"; // PlaceAdmin
+    public static final String ABOUT_URL = "https://www.placeadmin.com.br"; // PlaceAdmin
+    public static final String ABOUT_COMPANY = "PlaceAdmin"; // PlaceAdmin (baseado no QZ Tray, de QZ Industries, LLC)
+    public static final String ABOUT_CITY = ""; // PlaceAdmin: sem uso (eram os dados da CA gerada no computador)
+    public static final String ABOUT_STATE = "";
+    public static final String ABOUT_COUNTRY = "BR";
 
-    public static final String ABOUT_LICENSING_URL = Constants.ABOUT_URL + "/licensing";
-    public static final String ABOUT_SUPPORT_URL = Constants.ABOUT_URL + "/support";
+    // PlaceAdmin: licença LGPL 2.1 e código-fonte (o endereço leva ao repositório público do programa)
+    public static final String ABOUT_LICENSING_URL = Constants.ABOUT_URL + "/impressao/codigo-fonte";
+    public static final String ABOUT_SUPPORT_URL = Constants.ABOUT_URL;
     public static final String ABOUT_PRIVACY_URL = Constants.ABOUT_URL + "/privacy";
-    public static final String ABOUT_DOWNLOAD_URL = Constants.ABOUT_URL + "/download";
+    public static final String ABOUT_DOWNLOAD_URL = Constants.ABOUT_URL + "/app/impressao";
 
-    public static final String VERSION_CHECK_URL = "https://api.github.com/repos/qzind/tray/releases";
-    public static final String VERSION_DOWNLOAD_URL = "https://github.com/qzind/tray/releases";
+    // PlaceAdmin: sem consulta de versão na internet (a atualização vem pela Microsoft Store e o site avisa)
+    public static final String VERSION_CHECK_URL = null;
+    public static final String VERSION_DOWNLOAD_URL = ABOUT_DOWNLOAD_URL;
     public static final boolean ENABLE_DIAGNOSTICS = true; // Diagnostics menu (logs, etc)
 
     public static final String BRAND_COLOR_HEX = "#44aa53";
@@ -103,7 +107,8 @@ public class Constants {
     public static final String PDF_PRINT = ABOUT_TITLE + " PDF Print";
     public static final String HTML_PRINT = ABOUT_TITLE + " HTML Print";
 
-    public static final Integer[] DEFAULT_WSS_PORTS = {8181, 8282, 8383, 8484};
-    public static final Integer[] DEFAULT_WS_PORTS = {8182, 8283, 8384, 8485};
+    // PlaceAdmin: portas próprias (o QZ oficial usa 8181-8485). Só a ws:// em 127.0.0.1 é usada; a wss não sobe sem certificado local.
+    public static final Integer[] DEFAULT_WSS_PORTS = {18731, 18741, 18751, 18761};
+    public static final Integer[] DEFAULT_WS_PORTS = {18733, 18743, 18753, 18763};
     public static final Integer[] CUPS_RSS_PORTS = {8586, 8687, 8788, 8889};
 }
