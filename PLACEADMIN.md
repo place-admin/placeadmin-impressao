@@ -33,7 +33,8 @@ navegador: ZPL cru na térmica, ou PDF em 10 x 15 e A4. O site do PlaceAdmin con
 - Sem passos de provisionamento na abertura.
 - Portas próprias (18733, 18743, 18753, 18763) e pasta de dados própria (`placeadmin-impressao`): convive com o QZ Tray
   oficial (Bling, Olist) na mesma máquina.
-- Não consulta a internet (versão nova, lista de revogação). A atualização vem pela Microsoft Store.
+- Não consulta a internet (versão nova, lista de revogação). A atualização vem pela Microsoft Store. A versão de teste
+  se atualiza baixando e instalando de novo.
 - A página local (`http://127.0.0.1:18733/`) mostra só o nome e a versão.
 
 **Marca**
@@ -54,6 +55,27 @@ node placeadmin/empacotar.cjs --identidade <Name do Partner Center> --publicador
 
 Saída em `out/placeadmin/`: o programa pronto (`imagem/PlaceAdminImpressao/PlaceAdminImpressao.exe`, com o Java reduzido
 junto) e o pacote `PlaceAdminImpressao-<versão>.msix`, que a Microsoft Store assina ao publicar.
+
+### Instalador da versão de teste
+
+Enquanto o programa não está na Microsoft Store, a versão de teste sai num instalador feito com o
+[NSIS](https://nsis.sourceforge.io) 3 (licença zlib), em
+[placeadmin/instalador/PlaceAdminImpressao-teste.nsi](placeadmin/instalador/PlaceAdminImpressao-teste.nsi):
+
+- instala só para o usuário, sem administrador, em `%LOCALAPPDATA%\Programs\PlaceAdminImpressao`;
+- cria atalhos no menu Iniciar e na Inicialização do Windows (com `--honorautostart`, como o QZ Tray);
+- reinstalar por cima atualiza;
+- a desinstalação aparece em Configurações › Aplicativos como "PlaceAdmin Impressão (versão de teste)" e apaga também a
+  pasta de dados.
+
+```
+set MAKENSIS=<NSIS 3>\makensis.exe
+node placeadmin/empacotar.cjs --so-instalador
+```
+
+Com `MAKENSIS` definido, o build completo também gera o instalador. A saída é `out/placeadmin/PlaceAdminImpressao-teste-<versão>.exe`,
+com o SHA-256 no fim do log. O instalador não tem assinatura digital, então o Windows avisa ao abrir. Ele é publicado
+nas versões (Releases) deste repositório, com a tag `v<versão>-teste`.
 
 Os ícones saem de `placeadmin/icones/gerar-icones.cjs` (SVG → PNG).
 

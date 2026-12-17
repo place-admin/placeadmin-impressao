@@ -1,18 +1,23 @@
-// PlaceAdmin Impressão: build completo no Windows (programa pronto + pacote MSIX para a Microsoft Store).
+// PlaceAdmin Impressão: build completo no Windows (programa pronto + pacote MSIX para a Microsoft Store + instalador da
+// versão de teste).
 //
 //   node placeadmin/empacotar.cjs [--pular-ant] [--identidade <Name>] [--publicador "CN=..."] [--publicador-nome <nome>]
+//   node placeadmin/empacotar.cjs --so-instalador      (só o instalador, a partir do programa pronto já gerado)
 //
 // Requisitos (variáveis de ambiente):
 //   JAVA_HOME  JDK 25 (Temurin): compila e traz o jlink e o jpackage
 //   ANT_HOME   Apache Ant 1.10 (ou "ant" no PATH)
 //   MAKEAPPX   makeappx.exe do pacote NuGet Microsoft.Windows.SDK.BuildTools (bin\<versão>\x64\makeappx.exe)
+//   MAKENSIS   makensis.exe do NSIS 3 (licença zlib), para o instalador da versão de teste. Sem ele, o passo 6 é pulado.
 //
 // Saída em out/placeadmin/:
 //   imagem/PlaceAdminImpressao/PlaceAdminImpressao.exe   programa pronto, com o Java reduzido junto (sem instalar)
 //   PlaceAdminImpressao-<versão>.msix                    pacote sem assinatura: a Microsoft Store assina ao publicar
+//   PlaceAdminImpressao-teste-<versão>.exe               instalador da versão de teste (sem assinatura: o Windows avisa)
 //
 // --identidade e --publicador vêm do Partner Center (Identidade do produto). Os padrões servem só para testar.
 'use strict';
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -61,6 +66,30 @@ const constants = fs.readFileSync(path.join(ROOT, 'src', 'qz', 'common', 'Consta
 const version = /PLACEADMIN_VERSION = "(\d+\.\d+\.\d+)"/.exec(constants)?.[1];
 if (!version) fail('PLACEADMIN_VERSION não encontrada em Constants.java');
 const msixVersion = `${version}.0`;
+const image = path.join(OUT, 'imagem');
+const exe = path.join(image, NAME, `${NAME}.exe`);
+
+// ── 6. Instalador da versão de teste (NSIS): por usuário, sem administrador, atalho na Inicialização do Windows.
+function buildInstaller() {
+    const makensis = process.env.MAKENSIS;
+    if (!makensis || !fs.existsSync(makensis)) fail('MAKENSIS precisa apontar para o makensis.exe (NSIS 3).');
+    if (!fs.existsSync(exe)) fail(`Falta o programa pronto em ${exe} (rode o build completo antes).`);
+    // O LEIA-ME vai atualizado mesmo quando o programa pronto é de um build anterior (--so-instalador).
+    fs.copyFileSync(path.join(__dirname, 'LEIA-ME-programa.txt'), path.join(image, NAME, 'app', 'LEIA-ME.txt'));
+    const out = path.join(OUT, `${NAME}-teste-${version}.exe`);
+    run(makensis, [
+        '/V2', '/INPUTCHARSET', 'UTF8', `/DVERSAO=${version}`, `/DORIGEM=${path.join(image, NAME)}`, `/DSAIDA=${out}`,
+        `/DICONE=${path.join(__dirname, 'icones', 'app.ico')}`, path.join(__dirname, 'instalador', 'PlaceAdminImpressao-teste.nsi'),
+    ]);
+    const sha256 = crypto.createHash('sha256').update(fs.readFileSync(out)).digest('hex');
+    console.log(`\n✔ Instalador: ${out} (${(fs.statSync(out).size / 1048576).toFixed(1)} MB)`);
+    console.log(`  SHA-256: ${sha256}`);
+}
+
+if (flag('so-instalador')) {
+    buildInstaller();
+    process.exit(0);
+}
 
 const javaHome = process.env.JAVA_HOME;
 if (!javaHome || !fs.existsSync(path.join(javaHome, 'bin', 'jpackage.exe'))) fail('JAVA_HOME precisa apontar para um JDK 25 (com jpackage).');
@@ -102,14 +131,12 @@ run(path.join(javaHome, 'bin', 'jlink.exe'), [
 ]);
 
 // ── 4. Programa pronto (jpackage app-image): PlaceAdminImpressao.exe + app\ + runtime\
-const image = path.join(OUT, 'imagem');
 run(path.join(javaHome, 'bin', 'jpackage.exe'), [
     '--type', 'app-image', '--name', NAME, '--dest', image, '--input', input, '--main-jar', 'qz-tray.jar',
     '--runtime-image', runtime, '--icon', path.join(__dirname, 'icones', 'app.ico'), '--app-version', version,
     '--vendor', 'PlaceAdmin', '--description', 'PlaceAdmin Impressao', '--copyright', 'PlaceAdmin; baseado no QZ Tray (LGPL 2.1)',
     '--java-options', '-Dfile.encoding=UTF-8',
 ]);
-const exe = path.join(image, NAME, `${NAME}.exe`);
 if (!fs.existsSync(exe)) fail(`O jpackage não gerou ${exe}.`);
 
 // ── 5. Pacote MSIX
@@ -132,3 +159,6 @@ run(makeappx, ['pack', '/d', layout, '/p', msix, '/o']);
 
 console.log(`\n✔ Programa: ${exe}`);
 console.log(`✔ Pacote:   ${msix} (sem assinatura; a Microsoft Store assina ao publicar)`);
+
+if (process.env.MAKENSIS) buildInstaller();
+else console.log('• Instalador da versão de teste pulado (defina MAKENSIS para gerá-lo).');
